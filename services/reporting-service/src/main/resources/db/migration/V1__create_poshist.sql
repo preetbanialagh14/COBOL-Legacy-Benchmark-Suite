@@ -1,0 +1,33 @@
+-- Translated from src/database/db2/POSHIST.sql (DB2 -> PostgreSQL).
+-- DB2-specific syntax (STOGROUP, BUFFERPOOL, SEGSIZE, PRIQTY/SECQTY, COMPRESS,
+-- PARTITION BY RANGE with hardcoded dates) has been removed.
+CREATE TABLE POSHIST (
+    ACCOUNT_NO       CHAR(8)         NOT NULL,
+    PORTFOLIO_ID     CHAR(10)        NOT NULL,
+    TRANS_DATE       DATE            NOT NULL,
+    TRANS_TIME       TIME            NOT NULL,
+    TRANS_TYPE       CHAR(2)         NOT NULL,
+    SECURITY_ID      CHAR(12)        NOT NULL,
+    QUANTITY         DECIMAL(15,3)   NOT NULL,
+    PRICE            DECIMAL(15,3)   NOT NULL,
+    AMOUNT           DECIMAL(15,2)   NOT NULL,
+    FEES             DECIMAL(15,2)   NOT NULL DEFAULT 0,
+    TOTAL_AMOUNT     DECIMAL(15,2)   NOT NULL,
+    COST_BASIS       DECIMAL(15,2)   NOT NULL,
+    GAIN_LOSS        DECIMAL(15,2)   NOT NULL,
+    PROCESS_DATE     DATE            NOT NULL,
+    PROCESS_TIME     TIME            NOT NULL,
+    PROGRAM_ID       CHAR(8)         NOT NULL,
+    USER_ID          CHAR(8)         NOT NULL,
+    AUDIT_TIMESTAMP  TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT POSHIST_PK PRIMARY KEY
+        (ACCOUNT_NO, PORTFOLIO_ID, TRANS_DATE, TRANS_TIME)
+);
+
+CREATE INDEX POSHIST_IX1 ON POSHIST (SECURITY_ID, TRANS_DATE);
+CREATE INDEX POSHIST_IX2 ON POSHIST (PROCESS_DATE, PROGRAM_ID);
+
+COMMENT ON TABLE POSHIST IS
+    'Position History Table - Stores all portfolio transaction history';
+COMMENT ON COLUMN POSHIST.TRANS_TYPE IS
+    'Transaction Type (BU=Buy, SL=Sell, TR=Transfer)';
