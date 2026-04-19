@@ -1,0 +1,77 @@
+spring:
+  application:
+    name: reporting-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/portfolio_db}
+    username: ${DB_USERNAME:portfolio}
+    password: ${DB_PASSWORD:portfolio}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        format_sql: true
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+
+reporting:
+  output:
+    directory: ${REPORT_OUTPUT_DIR:/var/reports/}
+    formats:
+      - CSV
+      - PDF
+  schedule:
+    position-report: "0 30 19 * * MON-FRI"
+    audit-report: "0 35 19 * * MON-FRI"
+    statistics-report: "0 40 19 * * MON-FRI"
+    enabled: ${SCHEDULER_ENABLED:true}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+logging:
+  level:
+    root: INFO
+    com.portfolio.reporting: DEBUG
+
+---
+spring:
+  config:
+    activate:
+      on-profile: test
+  datasource:
+    url: jdbc:h2:mem:reporting;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: none
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+reporting:
+  schedule:
+    enabled: false
+  output:
+    directory: ${java.io.tmpdir}
