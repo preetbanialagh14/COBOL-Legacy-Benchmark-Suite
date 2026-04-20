@@ -1,0 +1,21 @@
+-- Adapted from src/database/db2/db2-definitions.sql lines 10-24.
+-- DB2 STOGROUP/BUFFERPOOL syntax removed for portability.
+
+CREATE TABLE PORTFOLIO_MASTER (
+    PORTFOLIO_ID      CHAR(8)         NOT NULL,
+    ACCOUNT_TYPE      CHAR(2)         NOT NULL,
+    BRANCH_ID         CHAR(2)         NOT NULL,
+    CLIENT_ID         CHAR(10)        NOT NULL,
+    PORTFOLIO_NAME    VARCHAR(50)     NOT NULL,
+    CURRENCY_CODE     CHAR(3)         NOT NULL,
+    RISK_LEVEL        CHAR(1)         NOT NULL,
+    STATUS            CHAR(1)         NOT NULL,
+    OPEN_DATE         DATE            NOT NULL,
+    CLOSE_DATE        DATE,
+    LAST_MAINT_DATE   TIMESTAMP       NOT NULL,
+    LAST_MAINT_USER   VARCHAR(8)      NOT NULL,
+    CONSTRAINT PK_PORTFOLIO_MASTER PRIMARY KEY (PORTFOLIO_ID)
+);
+
+CREATE INDEX IDX_PORT_MASTER_CLIENT
+    ON PORTFOLIO_MASTER (CLIENT_ID, STATUS);
