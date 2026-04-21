@@ -1,0 +1,27 @@
+spring:
+  datasource:
+    # Integration tests rely on Testcontainers to provide the JDBC URL.
+    # Unit-test slices default to an in-memory H2 with PostgreSQL compatibility.
+    url: jdbc:h2:mem:inquiry;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+      pool-name: InquiryTestHikariCP
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+app:
+  security:
+    jwt:
+      secret: test-secret-for-unit-and-integration-tests-must-be-at-least-32-bytes-long
+      expiration-seconds: 3600
+    permissive-filter: true

@@ -1,0 +1,75 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: inquiry-service
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/portfolio}
+    username: ${SPRING_DATASOURCE_USERNAME:portfolio}
+    password: ${SPRING_DATASOURCE_PASSWORD:portfolio}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      # DB2ONLN.cbl WS-MAX-CONNECTIONS = 100 (line 22)
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:100}
+      minimum-idle: 10
+      connection-timeout: 30000
+      pool-name: InquiryHikariCP
+
+  jpa:
+    hibernate:
+      # Flyway owns the schema; skip Hibernate validation to avoid bpchar vs.
+      # varchar type-noise on CHAR columns translated from DB2.
+      ddl-auto: none
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+
+resilience4j:
+  retry:
+    instances:
+      # DB2RECV.cbl: WS-MAX-RETRIES=3 (line 20), WS-RETRY-INTERVAL=2 seconds (line 21)
+      db2recv:
+        max-attempts: 3
+        wait-duration: 2s
+        retry-exceptions:
+          - org.springframework.dao.DataAccessException
+          - org.springframework.dao.TransientDataAccessException
+          - java.sql.SQLTransientException
+
+app:
+  security:
+    jwt:
+      # Override via JWT_SECRET env var in production.
+      secret: ${JWT_SECRET:change-me-please-this-is-only-for-local-development-and-needs-to-be-at-least-32-bytes}
+      expiration-seconds: 3600
+    # When true (default), the JWT filter will short-circuit and allow requests
+    # authenticated via other mechanisms. Set false to require a JWT on every
+    # /api/v1/inquiry request. The controller still performs the SECMGR
+    # validate/authorize/audit flow independently.
+    permissive-filter: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  level:
+    root: INFO
+    com.portfolio.inquiry: INFO
+  pattern:
+    # ERRLOG-like log pattern: timestamp | program | severity | traceId | message
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} | %-40.40logger{39} | %-5level | %X{traceId:-} | %msg%n"
