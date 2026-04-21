@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: portfolio
+      POSTGRES_PASSWORD: portfolio
+      POSTGRES_DB: portfolio
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portfolio -d portfolio"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  inquiry-service:
+    build:
+      context: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/portfolio
+      SPRING_DATASOURCE_USERNAME: portfolio
+      SPRING_DATASOURCE_PASSWORD: portfolio
+      # Matches DB2ONLN.cbl WS-MAX-CONNECTIONS = 100 (line 22).
+      DB_POOL_MAX_SIZE: "100"
+      JWT_SECRET: ${JWT_SECRET:-change-me-please-this-is-only-for-local-development-and-needs-to-be-at-least-32-bytes}
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres_data:

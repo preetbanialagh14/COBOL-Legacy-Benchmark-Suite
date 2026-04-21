@@ -1,0 +1,51 @@
+name: inquiry-service
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "modernized/inquiry-service/**"
+      - ".github/workflows/inquiry-service.yml"
+  pull_request:
+    paths:
+      - "modernized/inquiry-service/**"
+      - ".github/workflows/inquiry-service.yml"
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: modernized/inquiry-service
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Compile
+        run: mvn -B -ntp compile
+
+      - name: Unit tests
+        run: mvn -B -ntp test
+
+      - name: Integration tests (Testcontainers)
+        run: mvn -B -ntp -DskipUnitTests verify -DskipTests=false
+
+      - name: Build Docker image
+        run: docker build -t inquiry-service:${{ github.sha }} .
+
+      - name: Push image (optional)
+        if: ${{ env.REGISTRY != '' }}
+        env:
+          REGISTRY: ${{ vars.REGISTRY }}
+          REGISTRY_USER: ${{ secrets.REGISTRY_USER }}
+          REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
+        run: |
+          echo "$REGISTRY_PASSWORD" | docker login "$REGISTRY" -u "$REGISTRY_USER" --password-stdin
+          docker tag inquiry-service:${{ github.sha }} "$REGISTRY/inquiry-service:${{ github.sha }}"
+          docker push "$REGISTRY/inquiry-service:${{ github.sha }}"
