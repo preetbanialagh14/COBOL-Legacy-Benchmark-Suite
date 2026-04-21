@@ -1,0 +1,5 @@
+com/clbs/reporting/service/PositionReportServiceTest.class
+com/clbs/reporting/formatter/LegacyTextFormatterTest.class
+com/clbs/reporting/exception/ReportingExceptionHandlerTest.class
+com/clbs/reporting/service/StatisticsReportServiceTest.class
+com/clbs/reporting/service/AuditReportServiceTest.class

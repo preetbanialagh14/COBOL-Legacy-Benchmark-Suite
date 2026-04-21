@@ -1,0 +1,5 @@
+/home/ubuntu/repos/COBOL-Legacy-Benchmark-Suite/modern/reporting-service/src/test/java/com/clbs/reporting/exception/ReportingExceptionHandlerTest.java
+/home/ubuntu/repos/COBOL-Legacy-Benchmark-Suite/modern/reporting-service/src/test/java/com/clbs/reporting/formatter/LegacyTextFormatterTest.java
+/home/ubuntu/repos/COBOL-Legacy-Benchmark-Suite/modern/reporting-service/src/test/java/com/clbs/reporting/service/AuditReportServiceTest.java
+/home/ubuntu/repos/COBOL-Legacy-Benchmark-Suite/modern/reporting-service/src/test/java/com/clbs/reporting/service/PositionReportServiceTest.java
+/home/ubuntu/repos/COBOL-Legacy-Benchmark-Suite/modern/reporting-service/src/test/java/com/clbs/reporting/service/StatisticsReportServiceTest.java
